@@ -72,6 +72,12 @@ const TR = {
   "Deschide linkul acesta pe telefon.": ["Open this link on your phone.", "Відкрий це посилання на телефоні."],
   "Instalează": ["Install", "Встановити"],
   "Am înțeles": ["Got it", "Зрозуміло"],
+  "De verificat: {0}": ["To check: {0}", "Перевірити: {0}"],
+  "Sunt pereche?": ["Are they a pair?", "Це пара?"],
+  "Nu": ["No", "Ні"],
+  "Da, pereche!": ["Yes, a pair!", "Так, пара!"],
+  "La cele cu „?” nu sunt sigur. Ia-le pe rând și spune-mi tu.": ["I'm not sure about the ones with “?”. Go one by one and tell me.", "Щодо тих, що з «?», я не впевнений. Переглянь їх по черзі й скажи мені."],
+  "La cele cu „?” doar bănuiesc. Cu Claude pornit, pe prima pagină, nimeresc mai bine.": ["The ones with “?” are only guesses. I do better with Claude turned on, on the first page.", "Ті, що з «?», лише здогади. З Claude, увімкненим на першій сторінці, виходить краще."],
   // butoanele camerei
   "Înapoi": ["Back", "Назад"], "Sunet": ["Sound", "Звук"], "Micșorează": ["Zoom out", "Зменшити"], "Mărește": ["Zoom in", "Збільшити"], "Lanternă": ["Torch", "Ліхтарик"], "Pauză": ["Pause", "Пауза"],
   // camera

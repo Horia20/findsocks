@@ -43,7 +43,7 @@ function sortPhoto(img) {
     if (run !== S.run) return;
     let res = null;
     if (ai) { try { res = await FSAI.analyze(c, LANG_NAMES[LANG]); } catch (e) { trouble = e.text || "Claude e ocupat acum."; } if (run !== S.run) return; }
-    A.res = res || FSPairs.analyze(img); A.trouble = trouble; S.step = "sorted";
+    A.res = res || FSPairs.analyze(img); A.res.pairs.sort((p, q) => q.sure - p.sure); A.trouble = trouble; S.step = "sorted";
     if (A.res.socks.length < 2) { Fx.hmm(); drawFloor(); say("Nu văd destule șosete", trouble || "Pune-le pe o podea de altă culoare, puțin depărtate, și fă poza de sus."); return buttons([["📸 Altă poză", "big", again]]); }
     overview(); drawFloor();
     if (A.res.pairs.some((p) => p.sure)) { Fx.fanfare(); Fx.buzz([80, 60, 200]); Fx.confetti($("confetti")); } else Fx.hmm();
@@ -52,18 +52,21 @@ function sortPhoto(img) {
 }
 const again = () => { Fx.unlock(); shootStep(); };
 
+// Numărăm drept perechi doar ce e sigur sau confirmat de om; restul sunt bănuieli („?”) și se întreabă pe rând.
 function overview() {
-  A.pick = -1; const { socks, pairs, singles } = A.res;
-  $("say").textContent = t(pairs.length === 1 ? "O pereche!" : pairs.length ? "Perechi: {0}" : "Nicio pereche. Ce tragedie!", pairs.length) + (singles.length ? " · " + t("Văduve: {0} 💔", singles.length) : "");
-  $("hint").textContent = A.res.ai ? t("Claude a văzut {0} șosete. Atinge una ca să-i vezi perechea.", socks.length) : A.trouble ? t(A.trouble) + " " + t("Am ghicit singur, fără Claude.") : t("Am văzut {0} șosete. Lipsește vreuna? Mut-o pe ceva de altă culoare.", socks.length);
+  A.pick = -1; const { socks, pairs, singles } = A.res, sure = pairs.filter((p) => p.sure).length, maybe = pairs.length - sure;
+  $("say").textContent = [sure === 1 ? t("O pereche!") : sure ? t("Perechi: {0}", sure) : maybe ? "" : t("Nicio pereche. Ce tragedie!"), maybe ? t("De verificat: {0}", maybe) : "", singles.length ? t("Văduve: {0} 💔", singles.length) : ""].filter(Boolean).join(" · ");
+  $("hint").textContent = A.trouble ? t(A.trouble) + " " + t("Am ghicit singur, fără Claude.") : maybe ? t(A.res.ai ? "La cele cu „?” nu sunt sigur. Ia-le pe rând și spune-mi tu." : "La cele cu „?” doar bănuiesc. Cu Claude pornit, pe prima pagină, nimeresc mai bine.")
+    : A.res.ai ? t("Claude a văzut {0} șosete. Atinge una ca să-i vezi perechea.", socks.length) : t("Am văzut {0} șosete. Lipsește vreuna? Mut-o pe ceva de altă culoare.", socks.length);
   buttons([["📸 Altă poză", "soft", again], ...(pairs.length ? [["Ia-le pe rând", "big", () => { Fx.unlock(); choose(0); }]] : [])]);
 }
 function choose(i) {
-  const { pairs } = A.res; if (i < 0 || i >= pairs.length) { overview(); return drawFloor(); }
+  const { pairs, singles } = A.res; if (i < 0 || i >= pairs.length) { overview(); return drawFloor(); }
   A.pick = i; const p = pairs[i]; Fx.beep(p.sure ? 780 : 420, 90, 0.1);
-  $("say").textContent = t("Perechea {0} din {1}", i + 1, pairs.length) + (A.res.ai || p.neutral ? "" : " · " + FSMatch.percent(p.alike ? Math.min(p.score, 0.62) : p.score) + "%");
+  $("say").textContent = p.sure ? t("Perechea {0} din {1}", i + 1, pairs.length) + (A.res.ai || p.neutral || p.asked ? "" : " · " + FSMatch.percent(p.score) + "%") : t("Sunt pereche?") + ` (${i + 1}/${pairs.length})`;
   $("hint").textContent = p.why || t(p.sure ? "Astea două sunt făcute una pentru alta." : p.neutral ? "Simple și fără culoare: compară-le tu la lumină." : p.alike ? "Mai e una care seamănă la fel de bine. Verifică-le." : "Seamănă, dar nu bag mâna în foc.");
-  buttons([["Toate", "soft", () => { overview(); drawFloor(); }], [i + 1 < pairs.length ? "Următoarea →" : "Gata!", "big", () => { Fx.unlock(); choose(i + 1); }]]);
+  if (p.sure) buttons([["Toate", "soft", () => { overview(); drawFloor(); }], [i + 1 < pairs.length ? "Următoarea →" : "Gata!", "big", () => { Fx.unlock(); choose(i + 1); }]]);
+  else buttons([["Nu", "soft", () => { Fx.unlock(); pairs.splice(i, 1); singles.push(p.a, p.b); choose(i); }], ["Da, pereche!", "big", () => { Fx.unlock(); p.sure = p.asked = true; choose(i + 1); }]]);
   drawFloor();
 }
 
