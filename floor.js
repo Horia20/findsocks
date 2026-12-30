@@ -58,7 +58,7 @@ function overview() {
 function choose(i) {
   const { pairs } = A.res; if (i < 0 || i >= pairs.length) { overview(); return drawFloor(); }
   A.pick = i; const p = pairs[i]; Fx.beep(p.sure ? 780 : 420, 90, 0.1);
-  $("say").textContent = t("Perechea {0} din {1}", i + 1, pairs.length) + " · " + FSMatch.percent(p.neutral || p.alike ? Math.min(p.score, 0.62) : p.score) + "%";
+  $("say").textContent = t("Perechea {0} din {1}", i + 1, pairs.length) + (p.neutral ? "" : " · " + FSMatch.percent(p.alike ? Math.min(p.score, 0.62) : p.score) + "%");
   $("hint").textContent = t(p.sure ? "Astea două sunt făcute una pentru alta." : p.neutral ? "Simple și fără culoare: compară-le tu la lumină." : p.alike ? "Mai e una care seamănă la fel de bine. Verifică-le." : "Seamănă, dar nu bag mâna în foc.");
   buttons([["Toate", "soft", () => { overview(); drawFloor(); }], [i + 1 < pairs.length ? "Următoarea →" : "Gata!", "big", () => { Fx.unlock(); choose(i + 1); }]]);
   drawFloor();

@@ -67,6 +67,8 @@ function capture() {
   const k = img.width / $("stage").clientWidth, f = S.frame;
   const m = FSPairs.learn(img, { x: f.x * k, y: f.y * k, w: f.w * k, h: f.h * k });
   if (!m) return say("Nu văd nicio șosetă", "Mai adu-o puțin în cadru și încearcă iar.");
+  if (m.many) { Fx.hmm(); return say("Văd mai multe șosete", "Arată-mi doar una, de aproape."); }
+  if (m.small) { Fx.hmm(); return say("Vino mai aproape", "Șoseta trebuie să umple cadrul. Dacă îl umple deja, pune-o pe ceva de altă culoare."); }
   confirmStep(m);
 }
 

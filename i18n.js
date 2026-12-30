@@ -42,6 +42,8 @@ const TR = {
   "Întinsă, pe ceva de altă culoare. Să ocupe cât mai mult din cadru.": ["Laid flat, on something of another colour. Let it fill most of the frame.", "Рівно, на чомусь іншого кольору. Хай займає більшість рамки."],
   "📸 Ține-o minte": ["📸 Remember it", "📸 Запам'ятай її"],
   "Camera încă se trezește": ["The camera is still waking up", "Камера ще прокидається"], "Mai încearcă o dată într-o secundă.": ["Try again in a second.", "Спробуй ще раз за секунду."],
+  "Văd mai multe șosete": ["I see several socks", "Бачу кілька шкарпеток"], "Arată-mi doar una, de aproape.": ["Show me just one, up close.", "Покажи лише одну, зблизька."],
+  "Vino mai aproape": ["Come closer", "Підійди ближче"], "Șoseta trebuie să umple cadrul. Dacă îl umple deja, pune-o pe ceva de altă culoare.": ["The sock should fill the frame. If it already does, put it on something of another colour.", "Шкарпетка має заповнити рамку. Якщо вже заповнює, поклади її на щось іншого кольору."],
   "Nu văd nicio șosetă": ["I can't see a sock", "Не бачу шкарпетки"], "Mai adu-o puțin în cadru și încearcă iar.": ["Move it further into the frame and try again.", "Посунь її в рамку і спробуй ще раз."],
   // 2. confirmă
   "📸 Mai fac o poză": ["📸 Retake", "📸 Перезняти"], "🔎 Caută perechea": ["🔎 Find the match", "🔎 Шукати пару"], "Merge și așa": ["Good enough", "І так піде"],

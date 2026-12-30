@@ -9,8 +9,10 @@ const FSPairs = (() => {
   const { toLab, kmeans, integral, rect, resize, fit, dist, scaleModel, patternSim, labToCss, labToLin, linToLab, LIN, relight } = FSMatch.tools;
   const SEG = 480;                     // latura mare a imaginii pe care separăm șosetele de podea
   const SOFT = 1.04;                   // cât de netă trebuie să fie marginea unei pete deschise ca să fie șosetă
-  const NECK = 0.95;                     // cât de îngustă trebuie să fie „talia” ca să fie două șosete, nu una lungă
-  const PAIR = 0.45, SURE = 0.68;      // de la cât le punem împreună / de la cât suntem siguri
+const SHADE = 0.16;                   // mai întunecat de atât nu mai e umbră, e o șosetă închisă la culoare
+  const QREF = 0.3;                    // mărimea de referință: mai degrabă o șosetă mică decât două lipite
+  const CUT = 0.35;                    // cât de clară trebuie să fie tăietura dintre două șosete care se ating
+  const PAIR = 0.52, SURE = 0.68;      // de la cât le punem împreună / de la cât suntem siguri
 
   // ---------- 1. podeaua ----------
   // Podeaua este culoarea cu cea mai mare suprafață legată; o urmărim pe bucăți, fiindcă lumina diferă de la un colț la altul.
@@ -77,7 +79,7 @@ const FSPairs = (() => {
     for (let i = 0; i < W * H; i++) if (m[i]) {
       const fl = labToLin(f.field[0][i], f.field[1][i], f.field[2][i]), p = [LIN[d[i * 4]], LIN[d[i * 4 + 1]], LIN[d[i * 4 + 2]]];
       const k = (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / (0.2126 * fl[0] + 0.7152 * fl[1] + 0.0722 * fl[2] + 1e-4), neutral = Math.hypot(f.field[1][i], f.field[2][i]) < 9;
-      if (k > 1 || k < (neutral ? 0.45 : 0.16)) continue;
+      if (k > 1 || k < (neutral ? 0.45 : SHADE)) continue;
       const e = linToLab(fl[0] * k, fl[1] * k, fl[2] * k), q = linToLab(p[0], p[1], p[2]);
       if (Math.hypot(e[1] - q[1], e[2] - q[2]) < (neutral ? 5 : 9)) o[i] = 1;
     }
@@ -104,11 +106,7 @@ const FSPairs = (() => {
       const sh = major(shadows(im, f, m, W, H), W, H, 1, 0.5), cnt = new Int32Array(cc.list.length);
       for (let i = 0; i < n; i++) if (m[i] && sh[i]) cnt[cc.id[i]]++;
       const m2 = m.slice(); for (let i = 0; i < n; i++) if (m[i] && sh[i] && cnt[cc.id[i]] < cc.list[cc.id[i]].n * 0.6) m2[i] = 0;
-      const m3 = major(m2, W, H, 2, 0.5), c3 = components(m3, W, H), big = new Uint8Array(cc.list.length), seen = new Uint8Array(c3.list.length);
-      // dacă fără umbră șoseta se rupe în bucăți (dungi de culoarea podelei), o lăsăm cum era
-      for (let i = 0; i < n; i++) if (c3.id[i] >= 0 && !seen[c3.id[i]] && cc.id[i] >= 0) { seen[c3.id[i]] = 1; if (c3.list[c3.id[i]].n > cc.list[cc.id[i]].n * 0.1) big[cc.id[i]]++; }
-      for (let i = 0; i < n; i++) if (m[i] && big[cc.id[i]] > 1) m3[i] = 1;
-      m = m3; cc = components(m, W, H);
+      m = major(m2, W, H, 2, 0.5); cc = components(m, W, H);
     }
     let blobs = cc.list.filter((c) => c.n > n * 0.0012 && Math.min(c.x1 - c.x0, c.y1 - c.y0) > 7);
     if (!blobs.length) return { im, W, H, f, blobs: [], id: cc.id };
@@ -122,12 +120,12 @@ const FSPairs = (() => {
     // mărimea obișnuită a unei șosete: fără bucățile tăiate de marginea pozei
     const cut = (b) => b.x0 < 2 || b.y0 < 2 || b.x1 > W - 3 || b.y1 > H - 3;
     let whole = blobs.filter((b) => !cut(b)); if (!whole.length) whole = blobs;
-    const top = Math.max(...whole.map((b) => b.n)), areas = whole.map((b) => b.n).filter((v) => v > top * 0.15).sort((a, b) => a - b), ref = areas[Math.floor((areas.length - 1) * 0.4)];
+    const sizes = whole.map((b) => b.n).sort((a, b) => a - b), mid = sizes[sizes.length >> 1], areas = sizes.filter((v) => v > mid * 0.35), ref = areas[Math.floor((areas.length - 1) * QREF)];
     if (opts.raw) return { lab, im, W, H, f, id: cc.id, ref, blobs };
     // bucăți mici, vecine și de aceeași culoare = o singură șosetă, ruptă de dungile de culoarea podelei
     const tone = (b) => { const o = [0, 0, 0]; let c = 0; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) { const i = y * W + x; if (cc.id[i] === b.id) { c++; for (let q = 0; q < 3; q++) o[q] += lab[i * 3 + q]; } } return o.map((v) => v / c); };
-    const reach = Math.max(4, Math.sqrt(ref) * 0.25), tones = new Map(blobs.filter((b) => b.n < ref * 0.85).map((b) => [b, tone(b)]));
-    for (let go = true; go;) { go = false; for (const a of blobs) { const b = blobs.find((q) => q !== a && tones.has(a) && tones.has(q) && a.n + q.n < ref * 1.4 && Math.hypot(Math.max(0, a.x0 - q.x1, q.x0 - a.x1), Math.max(0, a.y0 - q.y1, q.y0 - a.y1)) < reach && dist(tones.get(a), tones.get(q)) < 16);
+    const reach = Math.max(4, Math.sqrt(ref) * 0.12), tones = new Map(blobs.filter((b) => b.n < ref * 0.85).map((b) => [b, tone(b)]));
+    for (let go = true; go;) { go = false; for (const a of blobs) { const b = blobs.find((q) => q !== a && tones.has(a) && tones.has(q) && a.n + q.n < ref * 1.25 && Math.hypot(Math.max(0, a.x0 - q.x1, q.x0 - a.x1), Math.max(0, a.y0 - q.y1, q.y0 - a.y1)) < reach && dist(tones.get(a), tones.get(q)) < 16);
       if (!b) continue;
       for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (cc.id[y * W + x] === b.id) cc.id[y * W + x] = a.id;
       a.n += b.n; a.x0 = Math.min(a.x0, b.x0); a.y0 = Math.min(a.y0, b.y0); a.x1 = Math.max(a.x1, b.x1); a.y1 = Math.max(a.y1, b.y1); tones.set(a, tone(a)); blobs = blobs.filter((q) => q !== b); go = true; break; } }
@@ -147,32 +145,46 @@ const FSPairs = (() => {
       return c && e && dl / c > 6 && soft / e > 0.4; };
     return { im, W, H, f, id, ref, clumps, blobs: out.filter((b) => !(b.from != null && glow(b)) && b.n < n * 0.35 && !(cut(b) && b.n > ref * 3.4)) };   // picioare, mobilă
   }
-  function split(b, id, lab, W, H, ref, newId) {
-    const w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1, r = Math.max(3, Math.round(Math.sqrt(ref) * 0.2)), px = [], on = new Float32Array(w * h), ch = [0, 1, 2].map(() => new Float32Array(w * h));
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = (y + b.y0) * W + x + b.x0; if (id[p] !== b.id) continue; const q = y * w + x; on[q] = 1; px.push(q); for (let k = 0; k < 3; k++) ch[k][q] = lab[p * 3 + k]; }
-    const bo = blur(on, w, h, r), bc = ch.map((c) => blur(c, w, h, r)), u = Math.sqrt(ref);
-    const attempt = (wc, wp) => {   // k-means cu două centre, pornit de la cele mai îndepărtate puncte
-      const v = px.map((q) => [0.6 * wc * bc[0][q] / bo[q], wc * bc[1][q] / bo[q], wc * bc[2][q] / bo[q], (wp * (q % w)) / u, (wp * ((q / w) | 0)) / u]), D = (a, c) => a.reduce((s, x, i) => s + (x - c[i]) ** 2, 0);
-      const far = (c) => v.reduce((a, x) => (D(x, c) > D(a, c) ? x : a), v[0]); let c1 = far(v[0]), c2 = far(c1); const lb = new Uint8Array(v.length);
-      for (let it = 0; it < 12; it++) { const s = [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]]; v.forEach((x, i) => { const k = D(x, c1) <= D(x, c2) ? 0 : 1; lb[i] = k; x.forEach((y, j) => (s[k][j] += y)); s[k][5]++; }); if (!s[0][5] || !s[1][5]) return null; c1 = s[0].slice(0, 5).map((y) => y / s[0][5]); c2 = s[1].slice(0, 5).map((y) => y / s[1][5]); }
-      const mk = new Uint8Array(w * h), parts = []; let kept = 0;
-      for (const k of [0, 1]) { mk.fill(0); px.forEach((q, i) => { if (lb[i] === k) mk[q] = 1; }); const c = components(mk, w, h), top = c.list.reduce((a, x) => (x.n > a.n ? x : a), { n: 0 }); kept += top.n; parts.push({ c, top }); }
-      if (parts.some((p) => p.top.n < ref * 0.45) || kept < px.length * 0.85) return null;
-      return { parts, dc: Math.hypot(c1[0] - c2[0], c1[1] - c2[1], c1[2] - c2[2]) / (wc || 1) };
-    };
-    let s = null; for (const wp of b.n > ref * 2 ? [6, 14, 2] : [6]) { s = attempt(1, wp); if (s && s.dc >= 13) break; }
-    if (!s || s.dc < 13) {
-      s = b.n > ref * 1.7 ? attempt(0, 1) : null;
-      if (s && b.n < ref * 4.5) {   // aceeași culoare: poate fi o singură șosetă lungă. O tăiem doar unde se îngustează.
-        const [A, B] = s.parts, in1 = (q) => A.c.id[q] === A.top.id, in2 = (q) => B.c.id[q] === B.top.id; let seam = 0, pa = 0, pb = 0;
-        for (const q of px) { const a = in1(q), z = in2(q); if (!a && !z) continue; let edge = false, meet = false;
-          for (const o of [q % w ? q - 1 : -1, q % w < w - 1 ? q + 1 : -1, q - w, q + w]) { if (o < 0 || o >= w * h || !(a ? in1(o) : in2(o))) edge = true; if (o >= 0 && o < w * h && (a ? in2(o) : in1(o))) meet = true; }
-          if (edge) a ? pa++ : pb++; if (meet && a) seam++; }
-        if (seam > NECK * Math.min((2.3 * A.top.n) / pa, (2.3 * B.top.n) / pb)) s = null;
-      }
+  // Conturul unei bucăți, punct cu punct
+  function contour(b, id, W, H) {
+    const on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && id[y * W + x] === b.id, D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+    let sx = b.x0, sy = b.y0; for (sx = b.x0; sx <= b.x1 && !on(sx, sy); sx++);
+    const out = []; let x = sx, y = sy, d = 0;
+    for (let guard = 0; guard < 12000; guard++) {
+      out.push([x, y]); let k = 0; for (; k < 8; k++) { const q = (d + 6 + k) % 8; if (on(x + D[q][0], y + D[q][1])) { x += D[q][0]; y += D[q][1]; d = q; break; } }
+      if (k === 8 || (x === sx && y === sy && out.length > 2)) break;
     }
-    if (!s) return null;
-    return s.parts.map(({ c, top }) => { const nid = newId(); for (const q of px) if (c.id[q] === top.id) id[(((q / w) | 0) + b.y0) * W + (q % w) + b.x0] = nid; return { id: nid, from: b.from ?? b.id, depth: (b.depth || 0) + 1, n: top.n, x0: top.x0 + b.x0, x1: top.x1 + b.x0, y0: top.y0 + b.y0, y1: top.y1 + b.y0 }; });
+    return out;
+  }
+  // Două șosete care se ating: căutăm tăietura scurtă care pornește din „colțul” dintre ele și unde se schimbă culoarea.
+  function split(b, id, lab, W, H, ref, newId) {
+    const c = contour(b, id, W, H), u = Math.sqrt(ref), wide = 0.55 * u, R = Math.max(4, Math.round(u * 0.2)), step = Math.max(2, Math.round(u / 16)), P = [];
+    if (c.length < 20) return null;
+    const area = [0]; for (let i = 0; i < c.length; i++) { const p = c[i], q = c[(i + 1) % c.length]; area.push(area[i] + (p[0] * q[1] - q[0] * p[1]) / 2); }
+    const total = Math.abs(area[c.length]), at = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? id[Math.round(y) * W + Math.round(x)] : -1);
+    for (let i = 0; i < c.length; i += step) { let n = 0, m = 0; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) if (x * x + y * y <= R * R) { const X = c[i][0] + x, Y = c[i][1] + y; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; n++; if (id[Y * W + X] === b.id) m++; } P.push({ i, x: c[i][0], y: c[i][1], corner: Math.max(-0.15, m / n - 0.54) }); }
+    let best = null;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const p = P[i], q = P[j], L = Math.hypot(p.x - q.x, p.y - q.y); if (L > wide * 2 || L < 1) continue;
+      const corner = p.corner + q.corner, A = Math.abs(area[q.i] - area[p.i] + (q.x * p.y - p.x * q.y) / 2), small = Math.min(A, total - A);
+      if (small < ref * 0.3) continue;
+      const base = 2.2 * corner - 0.55 * (L / wide) + 0.12 * Math.min(1, small / ref); if (best && base + 0.75 < best.v) continue;
+      const dx = (q.x - p.x) / L, dy = (q.y - p.y) / L; let inside = true; for (let t = 1; t < L && inside; t += 1.5) if (at(p.x + dx * t, p.y + dy * t) !== b.id && at(p.x + dx * t + dy, p.y + dy * t - dx) !== b.id && at(p.x + dx * t - dy, p.y + dy * t + dx) !== b.id) inside = false;
+      if (!inside) continue;
+      const side = [1, -1].map((g) => { const s = [0, 0, 0, 0, []]; for (let t = 0.1; t < 1; t += 0.13) for (const o of [0.12, 0.2, 0.3]) { const X = p.x + dx * L * t - g * dy * u * o, Y = p.y + dy * L * t + g * dx * u * o; if (at(X, Y) !== b.id) continue; const e = (Math.round(Y) * W + Math.round(X)) * 3; s[0] += lab[e]; s[1] += lab[e + 1]; s[2] += lab[e + 2]; s[3]++; s[4].push(lab[e]); } s[4].sort((a, z) => a - z); return s; });
+      if (!side[0][3] || !side[1][3]) continue;
+      // comparăm toate nuanțele, nu media: alb cu negru în dungi nu e gri
+      let dl = 0; for (let k = 0; k < 9; k++) dl += Math.abs(side[0][4][Math.floor(((k + 0.5) / 9) * side[0][3])] - side[1][4][Math.floor(((k + 0.5) / 9) * side[1][3])]) / 9;
+      const diff = Math.hypot(dl, ...[1, 2].map((k) => side[0][k] / side[0][3] - side[1][k] / side[1][3])), v = base + 0.75 * Math.min(1, diff / 40);
+      if (!best || v > best.v) best = { v, p, q, L, diff, corner };
+    }
+    const need = b.n > ref * 2.6 ? CUT - 0.12 : CUT; if (!best || best.v < need) return null;
+    // tragem linia și luăm bucățile rămase
+    const { p, q, L } = best, line = []; for (let t = 0; t <= L; t += 0.4) { const X = Math.round(p.x + ((q.x - p.x) * t) / L), Y = Math.round(p.y + ((q.y - p.y) * t) / L); for (const o of [0, 1]) if (at(X + o, Y) === b.id) { line.push(Y * W + X + o); id[Y * W + X + o] = -2; } }
+    const w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1, mk = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (id[(y + b.y0) * W + x + b.x0] === b.id) mk[y * w + x] = 1;
+    const cc = components(mk, w, h), top = cc.list.sort((a, z) => z.n - a.n).slice(0, 2);
+    if (top.length < 2 || top[1].n < ref * 0.28) { for (const i of line) id[i] = b.id; return null; }
+    return top.map((t) => { const nid = newId(); for (let i = 0; i < mk.length; i++) if (cc.id[i] === t.id) id[(((i / w) | 0) + b.y0) * W + (i % w) + b.x0] = nid; return { id: nid, from: b.from ?? b.id, n: t.n, x0: t.x0 + b.x0, x1: t.x1 + b.x0, y0: t.y0 + b.y0, y1: t.y1 + b.y0, v: best.v }; });
   }
 
   // ---------- 3. cum arată fiecare ----------
@@ -191,7 +203,9 @@ const FSPairs = (() => {
       const outline = []; let sx = 0, sy = 0;
       for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) { const p = y * W + x; if (id[p] !== b.id) continue; sx += x; sy += y; if (x === 0 || y === 0 || x === W - 1 || y === H - 1 || id[p - 1] !== b.id || id[p + 1] !== b.id || id[p - W] !== b.id || id[p + W] !== b.id) outline.push((x + 0.5) / W, (y + 0.5) / H); }
       const plain = m.pal[0].w > 0.88, chroma = Math.max(...m.pal.map((p) => Math.hypot(p.c[1], p.c[2])));
-      return { ...m, from: b.from, area: b.n, big: b.n > ref * 2.6, plain, neutral: plain && chroma < (m.pal[0].c[0] > 80 ? 13 : 10), css: labToCss(m.pal[0].c), x: b.x0 / W, y: b.y0 / H, w: w / W, h: h / H, cx: sx / b.n / W, cy: sy / b.n / H, outline };
+      // lungimea și lățimea șosetei întinse, din arie și din lungimea conturului (merg și când e îndoită)
+      const per = contour(b, id, W, H).reduce((t, p, i, l) => { const q = l[(i + 1) % l.length]; return t + Math.hypot(p[0] - q[0], p[1] - q[1]); }, 0) * 0.95, disc = Math.sqrt(Math.max(0, (per * per) / 16 - b.n)), long = per / 4 + disc, wide = b.n / long;
+      return { ...m, cut: b.x0 < 2 || b.y0 < 2 || b.x1 > W - 3 || b.y1 > H - 3, long, wide, from: b.from, area: b.n, big: b.n > ref * 2.6, plain, neutral: (plain && chroma < (m.pal[0].c[0] > 80 ? 13 : 10)) || m.pal.reduce((t, p) => t + (p.c[0] < 25 ? p.w : 0), 0) > 0.88, css: labToCss(m.pal[0].c), x: b.x0 / W, y: b.y0 / H, w: w / W, h: h / H, cx: sx / b.n / W, cy: sy / b.n / H, outline };
     }).filter(Boolean);
   }
 
@@ -209,8 +223,9 @@ const FSPairs = (() => {
   function versions(sock) { return LIGHTS.map((e) => ({ cost: 4 * Math.abs(Math.log(e)), pal: sock.pal.map((p) => ({ w: p.w, c: relight(p.c, e) })) })); }
   function similarity(a, b, lights) {
     const gap = lights ? Math.min(...lights.map((v) => colorGap(v, b) + v.cost)) : colorGap(a, b);
-    const size = lights ? 1 : Math.min(a.area, b.area) / Math.max(a.area, b.area);   // îndoite sau acoperite pot părea mai mici, deci contează puțin
-    return Math.exp(-Math.pow(Math.max(0, gap - 2.5) / 11, 2)) * patternSim(a.pat, b.pat) * (0.75 + 0.25 * Math.min(1, size / 0.7));
+    // mărimea: o șosetă scurtă nu e perechea uneia lungi. Cele tăiate de marginea pozei sunt iertate.
+    const rt = (k) => Math.min(a[k], b[k]) / Math.max(a[k], b[k]), size = lights ? 1 : Math.sqrt(rt("area") * rt("long")), fit = lights ? 1 : Math.max(0, Math.min(1, (size - 0.55) / 0.3)), low = a.cut || b.cut ? 0.75 : 0.45;
+    return Math.exp(-Math.pow(Math.max(0, gap - 2.5) / 11, 2)) * patternSim(a.pat, b.pat) * (low + (1 - low) * fit);
   }
 
   // ---------- 4. perechile ----------
@@ -235,7 +250,10 @@ const FSPairs = (() => {
 
   function analyze(img) {
     const s = find(img); if (!s || !s.blobs.length) return { socks: [], pairs: [], singles: [] };
-    const socks = describe(img, s); return { socks, ...match(socks) };
+    const socks = describe(img, s), r = match(socks);
+    // cutii, picioare, șosete tăiate de marginea pozei: fără pereche nu le mai arătăm, nu știm ce sunt
+    const keep = socks.map((k, i) => !(k.cut && r.singles.includes(i))), at = []; let n = 0; keep.forEach((k, i) => { at[i] = k ? n++ : -1; });
+    return { socks: socks.filter((_, i) => keep[i]), pairs: r.pairs.map((p) => ({ ...p, a: at[p.a], b: at[p.b] })), singles: r.singles.filter((i) => keep[i]).map((i) => at[i]) };
   }
   // Șoseta arătată camerei: bucata de pe podea care stă cel mai mult în cadru.
   function isolate(img, box) {
@@ -250,6 +268,7 @@ const FSPairs = (() => {
     const near = (p, q) => Math.hypot(Math.max(0, p.x0 - q.x1, q.x0 - p.x1), Math.max(0, p.y0 - q.y1, q.y0 - p.y1)), bt = tone(best), set = [best], reach = 0.4 * Math.sqrt(best.n);
     for (let go = true; go;) { go = false; for (const b of s.blobs) if (!set.includes(b) && b.n > best.n * 0.12 && (hit.get(b.id) || 0) > b.n * 0.6 && set.some((q) => near(b, q) < reach) && dist(tone(b), bt) < 20) { set.push(b); go = true; } }
     if (set.length > 1) {
+      const one = mask.slice();
       const ids = new Set(set.map((b) => b.id)), pts = [];
       for (let y = 0; y < H; y++) { let l = -1, r = -1; for (let x = 0; x < W; x++) if (ids.has(id[y * W + x])) { if (l < 0) l = x; r = x; } if (l >= 0) pts.push([l, y], [r, y]); }
       pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
@@ -257,35 +276,19 @@ const FSPairs = (() => {
       const hull = [...half(pts), ...half(pts.slice().reverse())]; let c = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
       const id2 = new Int32Array(W * H).fill(-1); mask.fill(0);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let ok = true; for (let i = 0; i < hull.length && ok; i++) { const p = hull[i], q = hull[(i + 1) % hull.length]; if ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]) < 0) ok = false; } if (ok) { c++; mask[y * W + x] = 1; id2[y * W + x] = 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+      if (set.reduce((t, b) => t + b.n, 0) < c * 0.42) return { found: { ...s, ref: best.n, blobs: [best] }, one: best.id, W, H, mask: one, box: { x: best.x0, y: best.y0, w: best.x1 - best.x0 + 1, h: best.y1 - best.y0 + 1 } };   // șosete diferite, nu dungile uneia
       const whole = { id: 0, n: c, x0, x1, y0, y1 };
       return { found: { ...s, id: id2, ref: c, blobs: [whole] }, W, H, mask, box: { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 } };
     }
-    return { found: { ...s, ref: best.n, blobs: [best] }, W, H, mask, box: { x: best.x0, y: best.y0, w: best.x1 - best.x0 + 1, h: best.y1 - best.y0 + 1 } };
-  }
-  // câți pixeli din poza mare acoperă șoseta decupată și cât din cealaltă variantă conține
-  function extent(m, o) {
-    const p = m.preview, r = p.rect, kx = r.w / p.width, ky = r.h / p.height; let n = 0, both = 0, on = 0;
-    for (const v of p.mask) n += v;
-    if (o) { const q = o.preview, e = q.rect; for (let y = 0; y < q.height; y++) for (let x = 0; x < q.width; x++) if (q.mask[y * q.width + x]) { on++;
-      const X = Math.floor((e.x + ((x + 0.5) * e.w) / q.width - r.x) / kx), Y = Math.floor((e.y + ((y + 0.5) * e.h) / q.height - r.y) / ky); if (X >= 0 && Y >= 0 && X < p.width && Y < p.height && p.mask[Y * p.width + X]) both++; } }
-    return { area: n * kx * ky, holds: on ? both / on : 0 };
-  }
-  // descrierea șosetei când n-am putut-o separa de podea ca la „Împerechează tot”
-  function known(m) {
-    if (!m || !m.separated || m.sock) return m;
-    const p = m.preview; let n = 0; for (const v of p.mask) n += v;
-    const z = Math.min(1, 62 / Math.sqrt(n)), w = Math.max(12, Math.round(p.width * z)), h = Math.max(12, Math.round(p.height * z)), c = resize(p, 0, 0, p.width, p.height, w, h), mask = new Uint8Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) mask[y * w + x] = p.mask[Math.min(p.height - 1, Math.floor((y + 0.5) / z)) * p.width + Math.min(p.width - 1, Math.floor((x + 0.5) / z))];
-    const d = scaleModel(c, mask); if (d) { m.sock = { ...d, area: n }; m.sockLights = versions(d); }
-    return m;
+    return { one: best.id, found: { ...s, ref: best.n, blobs: [best] }, W, H, mask, box: { x: best.x0, y: best.y0, w: best.x1 - best.x0 + 1, h: best.y1 - best.y0 + 1 } };
   }
   function learn(img, box) {
     box = box || { x: img.width * 0.18, y: img.height * 0.18, w: img.width * 0.64, h: img.height * 0.64 };
-    const iso = isolate(img, box), plain = FSMatch.learn(img, box); if (!iso) return known(plain);
-    const m = FSMatch.learn(img, box, iso); if (!m) return known(plain);
-    // dungi albe pe cearșaf alb: separarea de podea vede doar dungile colorate; cealaltă metodă vede șoseta întreagă
-    if (plain && plain.separated) { const a = extent(m).area, b = extent(plain, m); if (b.holds > 0.85 && b.area > a * 1.3 && b.area < a * 4) return known(plain); }
-    if (Math.max(m.preview.rect.w / box.w, m.preview.rect.h / box.h) < 0.45) return known(plain) || m;   // un vârf colorat pe o șosetă de culoarea podelei: n-am văzut-o toată
+    const iso = isolate(img, box);
+    if (!iso) { const plain = FSMatch.learn(img, box); if (plain) plain.separated = false; return plain; }   // nu știm unde se termină: aplicația cere alt fundal
+    const m = FSMatch.learn(img, box, iso); if (!m) return null;
+    if (iso.one != null) { const all = find(img); m.many = !!all && all.blobs.filter((b) => b.from === iso.one).length > 1; }   // mai multe șosete lipite
+    const k = img.width / iso.W; m.small = Math.max((iso.box.w * k) / box.w, (iso.box.h * k) / box.h) < 0.4;   // prea departe sau s-a văzut doar o bucată din ea
     const d = describe(img, iso.found, true)[0]; if (d) { m.sock = d; m.sockLights = versions(d); }
     return m;
   }
@@ -293,14 +296,14 @@ const FSPairs = (() => {
   // Căutarea live, pe două căi care se verifică una pe alta: fereastră cu fereastră (bună în grămezi)
   // și șosetă cu șosetă, separate de podea (bună când sunt împrăștiate).
   function search(img, model) {
-    const r = FSMatch.search(img, model); if (!model.sock) return r;
-    const s = find(img, { side: 300 }); if (!s || !s.blobs.length) return r;
-    const list = r.candidates.map((c) => ({ ...c }));
-    for (const k of describe(img, s, true)) {
-      const v = similarity(model.sock, k, model.sockLights), pad = 0.01, box = { x: k.x - pad, y: k.y - pad, w: k.w + 2 * pad, h: k.h + 2 * pad };
+    const r = FSMatch.search(img, model), DOUBT = 0.6;   // ce n-a trecut de a doua verificare rămâne „poate”
+    const list = r.candidates.map((c) => ({ ...c, raw: Math.min(c.raw, DOUBT) })), s = model.sock ? find(img, { side: 360 }) : null;
+    if (s) for (const k of describe(img, s, true)) {
+      const slim = (q) => q.long / q.wide, form = Math.min(slim(model.sock), slim(k)) / Math.max(slim(model.sock), slim(k));   // lungă și subțire sau scurtă și lată
+      const v = similarity(model.sock, k, model.sockLights) * (k.cut ? 1 : 0.6 + 0.4 * Math.min(1, form / 0.65)), pad = 0.01, box = { x: k.x - pad, y: k.y - pad, w: k.w + 2 * pad, h: k.h + 2 * pad };
       const on = list.filter((c) => c.x > box.x && c.x < box.x + box.w && c.y > box.y && c.y < box.y + box.h);
       if (v < FSMatch.MAYBE && !on.length) continue;
-      const w = Math.max(0, ...on.map((c) => c.raw)), raw = v >= FSMatch.MAYBE ? Math.max(v, w) : Math.min(0.6, (v + w) / 2);   // nu se înțeleg între ele: cel mult „poate”
+      const w = Math.max(0, ...on.map((c) => c.raw)), raw = v < FSMatch.MAYBE ? Math.min(DOUBT, (v + w) / 2) : k.area > s.ref * 1.7 ? Math.min(DOUBT, v) : v;   // prea mare: pot fi două lipite
       for (const c of on) list.splice(list.indexOf(c), 1);
       list.push({ raw, x: k.cx, y: k.cy, box, parts: {} });
     }
