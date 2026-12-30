@@ -75,5 +75,17 @@ el("bench").onclick = async () => {
   el("bench").disabled = false; el("bench").style.opacity = 1;
 };
 
+// podele desenate: 5 perechi și 3 văduve pe fiecare
+el("bench2").onclick = async () => {
+  el("bench2").disabled = true; const N = 20, sum = { good: 0, bad: 0, badSure: 0, found: 0, socks: 0 };
+  for (let i = 0; i < N; i++) {
+    const r = FSSamples.rng(900 + i), ns = Object.keys(FSSamples.SOCKS).sort(() => r() - 0.5), p = FSSamples.floorPhoto(ns.slice(0, 5), ns.slice(5, 8), 900 + i, { touch: i % 3 });
+    const j = FSSamples.judge(FSPairs.analyze(p.image), p.truth); for (const k in sum) sum[k] += j[k];
+    el("b2").textContent = t("Podele: {0}. Șosete văzute: {1} din {2}. Perechi corecte: {3} din {4}. Perechi greșite: {5}, din care spuse cu siguranță: {6}.", i + 1, sum.found, sum.socks, sum.good, (i + 1) * 5, sum.bad, sum.badSure);
+    await new Promise((q) => setTimeout(q));
+  }
+  el("bench2").disabled = false;
+};
+
 langButtons(el("langs"), () => { fillDemo(); if (T.a) learnIt(T.a, T.box); searchIt(); });
 fillDemo();

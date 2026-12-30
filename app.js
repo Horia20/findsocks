@@ -216,7 +216,7 @@ window.addEventListener("resize", () => { if (S.step === "learn") placeFrame(); 
 document.addEventListener("visibilitychange", async () => {
   if (S.step === "home") return;
   if (document.hidden) { Cam.stop(); $("torch").classList.remove("on"); }
-  else { Cam.keepAwake(true); if (S.step === "learn" || S.step === "hunt") { const run = S.run, p = await Cam.start(video); if (p && run === S.run) cameraProblem(p); else if (run !== S.run && S.step === "home") Cam.stop(); } }
+  else { Cam.keepAwake(true); if (S.step === "learn" || S.step === "hunt" || S.step === "shoot") { const run = S.run, p = await Cam.start(video); if (p && run === S.run) cameraProblem(p); else if (run !== S.run && S.step === "home") Cam.stop(); } }
 });
 
 // ---------- limbă, instalare ----------

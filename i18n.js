@@ -12,6 +12,20 @@ const TR = {
   "Undeva, în grămada aceea, cineva o așteaptă.": ["Somewhere in that pile, someone is waiting for it.", "Десь у тій купі на неї хтось чекає."],
   "Agenția matrimonială pentru șosete singure.": ["The dating agency for single socks.", "Шлюбна агенція для самотніх шкарпеток."],
   "Pe iPhone: apasă Partajează (pătratul cu săgeată), apoi „Adaugă pe ecranul principal”.": ["On iPhone: tap Share (the square with an arrow), then “Add to Home Screen”.", "На iPhone: натисни «Поділитися» (квадрат зі стрілкою), потім «На початковий екран»."],
+  // împerechează tot
+  "Împerechează tot": ["Pair them all", "Спарувати всі"], "🖼 Din galerie": ["🖼 From gallery", "🖼 З галереї"], "📸 Fă poza": ["📸 Take photo", "📸 Сфотографувати"], "📸 Altă poză": ["📸 New photo", "📸 Інше фото"],
+  "Prinde toate șosetele în poză": ["Get all the socks in the photo", "Візьми всі шкарпетки в кадр"],
+  "De sus, împrăștiate, pe o podea de altă culoare. Pot să se atingă, dar nu să se acopere.": ["From above, spread out, on a floor of another colour. They may touch, but not overlap.", "Згори, розкидані, на підлозі іншого кольору. Можуть торкатися, але не накривати одна одну."],
+  "Hopa!": ["Oops!", "Ой!"], "Iau declarații de la fiecare șosetă…": ["Questioning every sock…", "Допитую кожну шкарпетку…"], "Durează o clipă.": ["This takes a moment.", "Це на мить."],
+  "Nu văd destule șosete": ["I can't see enough socks", "Бачу замало шкарпеток"], "Pune-le pe o podea de altă culoare, puțin depărtate, și fă poza de sus.": ["Put them on a floor of another colour, slightly apart, and shoot from above.", "Поклади їх на підлогу іншого кольору, трохи окремо, і зніми згори."],
+  "O pereche!": ["One pair!", "Одна пара!"], "Perechi: {0}": ["Pairs: {0}", "Пар: {0}"], "Nicio pereche. Ce tragedie!": ["Not a single pair. What a tragedy!", "Жодної пари. Яка трагедія!"], "Văduve: {0} 💔": ["Widows: {0} 💔", "Вдів: {0} 💔"],
+  "Am văzut {0} șosete. Lipsește vreuna? Mut-o pe ceva de altă culoare.": ["Socks I can see: {0}. One missing? Move it onto another colour.", "Бачу шкарпеток: {0}. Якоїсь бракує? Поклади її на інший колір."],
+  "Ia-le pe rând": ["One by one", "По черзі"], "Perechea {0} din {1}": ["Pair {0} of {1}", "Пара {0} з {1}"], "Toate": ["All", "Усі"], "Următoarea →": ["Next →", "Далі →"], "Gata!": ["Done!", "Готово!"],
+  "Astea două sunt făcute una pentru alta.": ["These two are made for each other.", "Ці дві створені одна для одної."], "Simple și fără culoare: compară-le tu la lumină.": ["Plain and colourless: compare them yourself in good light.", "Прості й без кольору: порівняй їх на світлі."],
+  "Mai e una care seamănă la fel de bine. Verifică-le.": ["Another one looks just as similar. Check them.", "Є ще одна така ж схожа. Перевір їх."],
+  "Asta e văduvă 💔": ["This one's a widow 💔", "Це вдова 💔"], "Perechea ei nu e în poză. Mașina de spălat refuză să comenteze.": ["Its partner isn't in the photo. The washing machine declined to comment.", "Її пари немає на фото. Пральна машина відмовилася коментувати."],
+  "Proba pe podea: perechi": ["Floor test: pairs", "Перевірка на підлозі: пари"],
+  "Podele: {0}. Șosete văzute: {1} din {2}. Perechi corecte: {3} din {4}. Perechi greșite: {5}, din care spuse cu siguranță: {6}.": ["Floors: {0}. Socks seen: {1} of {2}. Right pairs: {3} of {4}. Wrong pairs: {5}, of which stated as sure: {6}.", "Підлог: {0}. Побачено шкарпеток: {1} з {2}. Правильних пар: {3} з {4}. Хибних пар: {5}, з них упевнено: {6}."],
   // butoanele camerei
   "Înapoi": ["Back", "Назад"], "Sunet": ["Sound", "Звук"], "Micșorează": ["Zoom out", "Зменшити"], "Mărește": ["Zoom in", "Збільшити"], "Lanternă": ["Torch", "Ліхтарик"], "Pauză": ["Pause", "Пауза"],
   // camera

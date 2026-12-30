@@ -400,6 +400,8 @@ const FSMatch = (() => {
   // procentul arătat omului: nu promitem niciodată 100%
   const percent = (score) => Math.round(Math.max(5, Math.min(96, score * 100 * 1.04)));
 
-  return { learn, search, resize, percent, GOOD, MAYBE, SIDE };
+  // folosite și de pairs.js
+  const tools = { toLab, kmeans, integral, rect, resize, fit, dist, scaleModel, patternSim, labToCss };
+  return { learn, search, resize, percent, GOOD, MAYBE, SIDE, tools };
 })();
 if (typeof module !== "undefined") module.exports = FSMatch;

@@ -43,6 +43,7 @@
     </div>
     <div class="actions">
       <button class="big" id="go">🧦 <span data-t="Găsește perechea"></span></button>
+      <button class="big alt" id="goall">📸 <span data-t="Împerechează tot"></span></button>
       <p class="fine" data-t="Pozele rămân pe telefonul tău. Fără cont."></p>
       <div class="links">
         <button class="link" id="install" hidden data-t="📲 Pune pe ecran"></button>
@@ -77,6 +78,7 @@
       <p class="hint" id="hint"></p>
       <div class="btns" id="btns"></div>
     </div>
+    <input type="file" id="file" accept="image/*" hidden>
     <canvas id="confetti" aria-hidden="true" hidden></canvas>
   </section>
 
@@ -84,6 +86,8 @@
 <script src="i18n.js"></script>
 <script src="match.js"></script>
 <script src="camera.js"></script>
+<script src="pairs.js"></script>
 <script src="app.js"></script>
+<script src="floor.js"></script>
 </body>
 </html>

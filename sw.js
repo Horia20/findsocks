@@ -1,7 +1,7 @@
 // FindSocks – păstrează aplicația pe telefon, ca să meargă și fără internet.
 // După ORICE modificare publicată crește numărul de mai jos, altfel telefoanele pot păstra versiunea veche.
-const CACHE = "findsocks-v1";
-const SHELL = ["./", "index.html", "test.html", "style.css", "i18n.js", "match.js", "camera.js", "app.js", "samples.js", "test.js", "manifest.webmanifest",
+const CACHE = "findsocks-v2";
+const SHELL = ["./", "index.html", "test.html", "style.css", "i18n.js", "match.js", "camera.js", "app.js", "pairs.js", "floor.js", "samples.js", "test.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-180.png"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" }))))); self.skipWaiting(); });

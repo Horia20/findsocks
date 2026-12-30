@@ -87,6 +87,28 @@ const FSSamples = (() => {
     return { canvas: c, image: light(c, r, { exp: o.exp ?? 0.75 + r() * 0.45 }), truth };
   }
 
+  // podea cu șosete aruncate: perechi + văduve; touch = câte se ating de alta
+  function floorPhoto(pairs, widows, seed, o = {}) {
+    const r = rng(seed), W = 960, H = 1280, c = make(W, H), g = c.getContext("2d", { willReadFrequently: true });
+    const kind = o.bg || ["wood", "sheet", "carpet", "tile", "parquet"][Math.floor(r() * 5)];
+    if (kind === "tile") { for (let y = 0; y < H; y += 260) for (let x = 0; x < W; x += 260) { const v = 196 + r() * 14; g.fillStyle = `rgb(${v},${v - 4},${v - 12})`; g.fillRect(x, y, 260, 260); } g.strokeStyle = "#8d8a84"; g.lineWidth = 6; for (let i = 0; i < H; i += 260) { g.beginPath(); g.moveTo(0, i); g.lineTo(W, i); g.moveTo(i, 0); g.lineTo(i, H); g.stroke(); } }
+    else if (kind === "parquet") { for (let x = 0; x < W; x += 90) for (let y = -r() * 300; y < H; y += 300) { const v = (r() - 0.5) * 26; g.fillStyle = `rgb(${176 + v},${132 + v},${88 + v})`; g.fillRect(x, y, 89, 299); } }
+    else background(g, W, H, kind, r);
+    const names = [...pairs.flatMap((n) => [n, n]), ...widows], spots = [], cols = names.length > 12 ? 4 : 3, rows = Math.ceil(names.length / cols), sc = o.scale || (cols === 4 ? 0.6 : 0.72);
+    for (let i = 0; i < cols * rows; i++) spots.push([(W * ((i % cols) + 0.5)) / cols + (r() - 0.5) * 34, (H * (((i / cols) | 0) + 0.5)) / rows + (r() - 0.5) * 34]);
+    spots.sort(() => r() - 0.5); const truth = [];
+    names.forEach((n, i) => { let [x, y] = spots[i]; if (i < (o.touch || 0) * 2 && i % 2) { const p = spots[(i + 5) % names.length], a = r() * 6.28; x = p[0] + Math.cos(a) * 165 * sc; y = p[1] + Math.sin(a) * 165 * sc; } spots[i] = [x, y];
+      put(g, crumple(sock(SOCKS[n], r), r), x, y, sc * (0.93 + r() * 0.14), r() * 6.28, r() < 0.5); truth.push({ name: n, x: x / W, y: y / H }); });
+    return { canvas: c, image: light(c, r, { exp: 0.8 + r() * 0.35, grad: 0.13 }), truth, kind };
+  }
+  // compară rezultatul cu adevărul: o pereche e bună dacă ambele cercuri cad pe șosete cu același desen
+  function judge(res, truth) {
+    const near = (s) => { let b = null, bd = 0.085; truth.forEach((t) => { const d = Math.hypot((s.cx - t.x) * 0.75, s.cy - t.y); if (d < bd) { bd = d; b = t; } }); return b; };
+    const who = res.socks.map(near), out = { socks: truth.length, found: new Set(who.filter(Boolean)).size, extra: res.socks.length - new Set(who.filter(Boolean)).size, good: 0, bad: 0, badSure: 0, sure: 0 };
+    for (const p of res.pairs) { const ok = who[p.a] && who[p.b] && who[p.a] !== who[p.b] && who[p.a].name === who[p.b].name; ok ? out.good++ : out.bad++; if (p.sure) ok ? out.sure++ : out.badSure++; }
+    return out;
+  }
+
   // proba automată: câte șosete găsește, cât greșește, de câte ori „vede” o pereche care nu există
   async function benchmark(rounds = 8, onStep) {
     const names = Object.keys(SOCKS), rows = [];
@@ -109,5 +131,5 @@ const FSSamples = (() => {
     }
     return rows;
   }
-  return { SOCKS, NEUTRAL, PATH, learnPhoto, pilePhoto, benchmark, sock, rng };
+  return { SOCKS, NEUTRAL, PATH, learnPhoto, pilePhoto, floorPhoto, judge, benchmark, sock, rng };
 })();
