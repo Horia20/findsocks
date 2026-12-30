@@ -259,14 +259,26 @@ const FSMatch = (() => {
     return { lut, cs, e };
   }
 
-  function learn(img, box) {
+  // iso: șoseta gata separată de podea (FSPairs.isolate) – { W, H, mask, box } pe imaginea micșorată
+  function learn(img, box, iso) {
+    if (iso) { const k = img.width / iso.W; box = { x: iso.box.x * k, y: iso.box.y * k, w: iso.box.w * k, h: iso.box.h * k }; }
     box = box || { x: img.width * 0.18, y: img.height * 0.18, w: img.width * 0.64, h: img.height * 0.64 };
-    const mg = 0.2, sx = Math.max(0, box.x - box.w * mg), sy = Math.max(0, box.y - box.h * mg);
+    const mg = iso ? 0.06 : 0.2, sx = Math.max(0, box.x - box.w * mg), sy = Math.max(0, box.y - box.h * mg);
     const sw = Math.min(img.width, box.x + box.w * (1 + mg)) - sx, sh = Math.min(img.height, box.y + box.h * (1 + mg)) - sy;
     const s = Math.min(1, LEARN_SIDE / Math.max(sw, sh)), W = Math.max(8, Math.round(sw * s)), H = Math.max(8, Math.round(sh * s));
     const crop = resize(img, sx, sy, sw, sh, W, H);
     const b = { x: (box.x - sx) * s, y: (box.y - sy) * s, w: box.w * s, h: box.h * s };
-    let mask = segment(toLab(crop), W, H, b);
+    let mask;
+    if (iso) {
+      mask = new Uint8Array(W * H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) mask[y * W + x] = iso.mask[Math.min(iso.H - 1, Math.floor(((sy + ((y + 0.5) * sh) / H) * iso.H) / img.height)) * iso.W + Math.min(iso.W - 1, Math.floor(((sx + ((x + 0.5) * sw) / W) * iso.W) / img.width))];
+    } else {
+      mask = segment(toLab(crop), W, H, b);
+      if (mask) {   // dacă „șoseta” se lipește de marginile pozei, probabil am prins podeaua
+        let edge = 0; for (let x = 0; x < W; x++) edge += mask[x] + mask[(H - 1) * W + x]; for (let y = 0; y < H; y++) edge += mask[y * W] + mask[y * W + W - 1];
+        if (edge > (W + H) * 0.16) mask = null;
+      }
+    }
     const separated = !!mask;
     if (!mask) {   // nu se vede clar unde se termină șoseta: luăm mijlocul cadrului
       mask = new Uint8Array(W * H);
@@ -276,7 +288,7 @@ const FSMatch = (() => {
     if (!m1) return null;
     const plain = m1.pal[0].w > 0.88;
     const chroma = Math.max(...m1.pal.map((p) => Math.hypot(p.c[1], p.c[2])));
-    const neutral = plain && chroma < 10;
+    const neutral = plain && chroma < (m1.pal[0].c[0] > 80 ? 13 : 10);
     const variants = [m1];
     if (!plain) {   // în grămadă șoseta se vede mai mică: dungile subțiri se amestecă, deci o învățăm și de departe
       for (const z of [0.68, 0.45]) {
@@ -294,7 +306,7 @@ const FSMatch = (() => {
       tone: neutral ? (L < 34 ? "black" : L > 72 ? "white" : "grey") : null,
       kind: plain ? "plain" : m1.pat.curve[0] < 0.07 ? "blocks" : m1.pat.aniso > 0.5 ? "stripes" : "pattern",
       colors: m1.pal.map((p) => ({ css: labToCss(p.c), share: p.w, lab: p.c })), pattern: m1.pat,
-      preview: { width: W, height: H, data: crop.data, mask },
+      preview: { width: W, height: H, data: crop.data, mask, rect: { x: sx, y: sy, w: sw, h: sh } },
     };
   }
 
@@ -401,7 +413,7 @@ const FSMatch = (() => {
   const percent = (score) => Math.round(Math.max(5, Math.min(96, score * 100 * 1.04)));
 
   // folosite și de pairs.js
-  const tools = { toLab, kmeans, integral, rect, resize, fit, dist, scaleModel, patternSim, labToCss };
+  const tools = { toLab, kmeans, integral, rect, resize, fit, dist, scaleModel, patternSim, labToCss, labToLin, linToLab, LIN, relight };
   return { learn, search, resize, percent, GOOD, MAYBE, SIDE, tools };
 })();
 if (typeof module !== "undefined") module.exports = FSMatch;

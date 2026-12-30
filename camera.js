@@ -52,8 +52,9 @@ const Cam = {
     try { await Cam.track().applyConstraints({ advanced: [{ torch: on }] }); Cam.torch = on; return true; } catch (_) { return false; }
   },
   // exact ce se vede pe ecran (video acoperă cadrul și poate fi mărit), desenat într-un canvas de latura dată
-  grab(video, canvas, side) {
-    const W = video.clientWidth, H = video.clientHeight, vw = video.videoWidth, vh = video.videoHeight;
+  // whole: toată imaginea camerei, chiar dacă ecranul arată mai puțin
+  grab(video, canvas, side, whole) {
+    const W = whole ? video.videoWidth : video.clientWidth, H = whole ? video.videoHeight : video.clientHeight, vw = video.videoWidth, vh = video.videoHeight;
     if (!W || !H || !vw) return null;
     const k = side / Math.max(W, H), s = Math.max(W / vw, H / vh) * Cam.soft, sw = W / s, sh = H / s;
     const w = Math.round(W * k), h = Math.round(H * k);

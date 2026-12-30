@@ -116,15 +116,15 @@ const FSSamples = (() => {
       const row = { name, neutral: NEUTRAL.includes(name), n: 0, first: 0, top3: 0, sure: 0, wrongSure: 0, falseSure: 0, falseNone: 0, half: 0, score: 0, ms: 0 };
       for (let i = 0; i < rounds; i++) {
         const seed = names.indexOf(name) * 1000 + i * 17 + 5, r = rng(seed), l = learnPhoto(name, seed, ["sheet", "wood", "bed", "carpet"][i % 4]);
-        const m = FSMatch.learn(l.image, l.box), others = names.filter((n) => n !== name).sort(() => r() - 0.5).slice(0, 9);
+        const m = FSPairs.learn(l.image, l.box), others = names.filter((n) => n !== name).sort(() => r() - 0.5).slice(0, 9);
         const hit = (c, t) => c && Math.hypot((c.x - t.x) * 0.75, c.y - t.y) < t.r * 0.75;
-        const p = pilePhoto(name, others, seed + 1), t0 = performance.now(), res = FSMatch.search(p.image, m); row.ms += performance.now() - t0;
+        const p = pilePhoto(name, others, seed + 1), t0 = performance.now(), res = FSPairs.search(p.image, m); row.ms += performance.now() - t0;
         row.n++; row.score += res.candidates[0] ? res.candidates[0].score : 0;
         const ok = hit(res.candidates[0], p.truth); if (ok) row.first++;
         if (res.candidates.some((c) => hit(c, p.truth))) row.top3++;
         if (res.level === "good") ok ? row.sure++ : row.wrongSure++;
-        const h = pilePhoto(name, others, seed + 2, { cover: true }), hr = FSMatch.search(h.image, m); if (hr.candidates.some((c) => hit(c, h.truth))) row.half++;
-        const no = FSMatch.search(pilePhoto(null, others, seed + 3).image, m); if (no.level === "good") row.falseSure++; if (no.level === "none") row.falseNone++;
+        const h = pilePhoto(name, others, seed + 2, { cover: true }), hr = FSPairs.search(h.image, m); if (hr.candidates.some((c) => hit(c, h.truth))) row.half++;
+        const no = FSPairs.search(pilePhoto(null, others, seed + 3).image, m); if (no.level === "good") row.falseSure++; if (no.level === "none") row.falseNone++;
       }
       row.score /= row.n; row.ms /= row.n; rows.push(row);
       if (onStep) await onStep(row, rows.length / names.length);

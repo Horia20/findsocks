@@ -10,7 +10,7 @@ async function beginAll() {
   show("cam"); await shootStep();
 }
 async function shootStep() {
-  S.step = "shoot"; const run = ++S.run; clearTimeout(S.timer); clearMarks(); still(false); A.res = null;
+  S.step = "shoot"; $("stage").classList.add("whole"); const run = ++S.run; clearTimeout(S.timer); clearMarks(); still(false); A.res = null;
   $("target").hidden = true; $("meter").hidden = true; $("frame").hidden = true; $("tools").hidden = false; $("btns").dataset.step = ""; setPaused(false);
   Cam.zoom = 1; say("Pornesc camera…"); buttons([]);
   const problem = await Cam.start(video);
@@ -19,7 +19,7 @@ async function shootStep() {
   const gallery = ["🖼 Din galerie", "soft", () => { Fx.unlock(); $("file").click(); }];
   if (problem) { $("tools").hidden = true; say("Camera face nazuri", problem); return buttons([gallery, ["Mai încearcă", "big", () => { Fx.unlock(); shootStep(); }]]); }
   say("Prinde toate șosetele în poză", "De sus, împrăștiate, pe o podea de altă culoare. Pot să se atingă, dar nu să se acopere.");
-  buttons([gallery, ["📸 Fă poza", "big", () => { Fx.unlock(); Fx.beep(880, 60); Fx.buzz(30); const img = Cam.grab(video, work, 1280); if (img) sortPhoto(img); else say("Camera încă se trezește", "Mai încearcă o dată într-o secundă."); }]]);
+  buttons([gallery, ["📸 Fă poza", "big", () => { Fx.unlock(); Fx.beep(880, 60); Fx.buzz(30); const img = Cam.grab(video, work, 1280, true); if (img) sortPhoto(img); else say("Camera încă se trezește", "Mai încearcă o dată într-o secundă."); }]]);
 }
 $("file").onchange = async (e) => {
   const file = e.target.files[0]; e.target.value = ""; if (!file) return;
@@ -67,7 +67,7 @@ function choose(i) {
 function drawFloor() {
   const st = $("stage"), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(st.clientWidth * dpr), H = Math.round(st.clientHeight * dpr), cv = $("still"), g = (cv.width = W, cv.height = H, cv.getContext("2d")), p = A.photo;
   // toată poza trebuie să se vadă, între butoanele de sus și panou
-  const top = 66 * dpr, room = H - top - 26 * dpr, k = Math.min(W / p.width, room / p.height), w = p.width * k, h = p.height * k, x0 = (W - w) / 2, y0 = top + (room - h) / 2;
+  const flat = W > H, top = (flat ? 4 : 66) * dpr, room = H - top - (flat ? 4 : 26) * dpr, k = Math.min(W / p.width, room / p.height), w = p.width * k, h = p.height * k, x0 = (W - w) / 2, y0 = top + (room - h) / 2;
   A.box = { x0: x0 / dpr, y0: y0 / dpr, w: w / dpr, h: h / dpr };
   g.fillStyle = "#06262e"; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = "high"; g.drawImage(p, x0, y0, w, h);
   if (!A.res) return;

@@ -17,17 +17,16 @@ async function readPhoto(file) {
 function paint(canvas, img) { canvas.hidden = false; canvas.width = img.width; canvas.height = img.height; canvas.getContext("2d").putImageData(img, 0, 0); return canvas.getContext("2d"); }
 
 function learnIt(img, box) {
-  T.a = img; T.box = box; T.model = FSMatch.learn(img, box);
+  T.a = img; T.box = box; T.model = FSPairs.learn(img, box);
   const m = T.model, g = paint(el("c1"), img);
   el("chips").replaceChildren();
   if (!m) { el("o1").textContent = t("Nu văd nicio șosetă"); return; }
   // întunecăm ce NU a fost luat drept șosetă
-  const p = m.preview, c = document.createElement("canvas"), d = new ImageData(p.width, p.height), b = box || { x: img.width * 0.18, y: img.height * 0.18, w: img.width * 0.64, h: img.height * 0.64 };
+  const p = m.preview, c = document.createElement("canvas"), d = new ImageData(p.width, p.height);
   c.width = p.width; c.height = p.height;
   for (let i = 0; i < p.mask.length; i++) { d.data[i * 4] = 6; d.data[i * 4 + 1] = 38; d.data[i * 4 + 2] = 46; d.data[i * 4 + 3] = p.mask[i] ? 0 : 175; }
   c.getContext("2d").putImageData(d, 0, 0);
-  const x = Math.max(0, b.x - b.w * 0.2), y = Math.max(0, b.y - b.h * 0.2);
-  g.drawImage(c, x, y, Math.min(img.width, b.x + b.w * 1.2) - x, Math.min(img.height, b.y + b.h * 1.2) - y);
+  g.drawImage(c, p.rect.x, p.rect.y, p.rect.w, p.rect.h);
   el("chips").replaceChildren(...m.colors.map((q) => { const i = document.createElement("i"); i.style.background = q.css; i.style.flex = q.share; return i; }));
   const kind = { stripes: "Cu dungi", pattern: "Cu model", blocks: "Bucăți de culori", plain: "Simplă, colorată" };
   el("o1").textContent = !m.separated ? t("Nu văd unde se termină șoseta. Am luat mijlocul pozei.") : m.neutral ? t("Simplă, neagră/albă/gri: va fi greu.") : t(kind[m.kind]);
@@ -36,7 +35,7 @@ function searchIt() {
   if (!T.b) return;
   const g = paint(el("c2"), T.b);
   if (!T.model) { el("o2").textContent = t("Alege și poza cu o șosetă."); return; }
-  const r = FSMatch.search(T.b, T.model), W = T.b.width, H = T.b.height, z = W / 100, list = r.candidates.filter((c) => c.raw >= FSMatch.MAYBE);
+  const r = FSPairs.search(T.b, T.model), W = T.b.width, H = T.b.height, z = W / 100, list = r.candidates.filter((c) => c.raw >= FSMatch.MAYBE);
   list.forEach((c, i) => {
     const x = (c.box.x + c.box.w / 2) * W, y = (c.box.y + c.box.h / 2) * H, R = Math.max(c.box.w * W, c.box.h * H) * 0.6;
     g.lineWidth = z * 1.6; g.strokeStyle = r.level === "good" && c.score >= FSMatch.GOOD ? "#35c26b" : "#ffc83d"; g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke();

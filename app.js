@@ -39,7 +39,7 @@ async function begin() {
 
 // ---------- 1. arată șoseta ----------
 async function learnStep() {
-  S.step = "learn"; const run = ++S.run; clearTimeout(S.timer); clearMarks(); still(false);
+  S.step = "learn"; $("stage").classList.remove("whole"); const run = ++S.run; clearTimeout(S.timer); clearMarks(); still(false);
   $("target").hidden = true; $("meter").hidden = true; $("tools").hidden = false; $("frame").hidden = false; setPaused(false); placeFrame();
   say("Pornesc camera…"); buttons([]);
   const problem = await Cam.start(video);
@@ -55,8 +55,9 @@ function cameraProblem(problem) {
   buttons([["Pe poze", "soft", () => { location.href = "test.html"; }], ["Mai încearcă", "big", () => { Fx.unlock(); learnStep(); }]]);
 }
 function placeFrame() {
-  const W = $("stage").clientWidth, H = $("stage").clientHeight, h = Math.max(120, Math.min(H - 170, W * 1.05)), w = Math.min(W * 0.76, h * 0.95);
-  S.frame = { x: (W - w) / 2, y: 68 + (H - 170 - h) / 2, w, h };
+  const W = $("stage").clientWidth, H = $("stage").clientHeight; let h = Math.max(120, Math.min(H - 170, W * 1.05)), w = Math.min(W * 0.76, h * 0.95), y = 68 + (H - 170 - h) / 2;
+  if (W > H && H < 560) { h = Math.max(120, H - 84); w = Math.min(W * 0.7, h * 1.3); y = 14; }   // telefonul culcat
+  S.frame = { x: (W - w) / 2, y, w, h };
   Object.assign($("frame").style, { left: S.frame.x + "px", top: S.frame.y + "px", width: w + "px", height: h + "px" });
 }
 function capture() {
@@ -64,7 +65,7 @@ function capture() {
   const img = Cam.grab(video, work, 640);
   if (!img) return say("Camera încă se trezește", "Mai încearcă o dată într-o secundă.");
   const k = img.width / $("stage").clientWidth, f = S.frame;
-  const m = FSMatch.learn(img, { x: f.x * k, y: f.y * k, w: f.w * k, h: f.h * k });
+  const m = FSPairs.learn(img, { x: f.x * k, y: f.y * k, w: f.w * k, h: f.h * k });
   if (!m) return say("Nu văd nicio șosetă", "Mai adu-o puțin în cadru și încearcă iar.");
   confirmStep(m);
 }
@@ -95,7 +96,7 @@ function confirmStep(m) {
 
 // ---------- 3. căutarea ----------
 async function huntStep() {
-  S.step = "hunt"; const run = ++S.run; clearTimeout(S.timer);
+  S.step = "hunt"; $("stage").classList.remove("whole"); const run = ++S.run; clearTimeout(S.timer);
   S.hist = []; S.seen = null; S.last = null; S.lineAt = 0;
   still(false); clearMarks(); setPaused(false);
   cutout($("thumb"), S.model, 96, 96); $("targetName").textContent = t(S.name); $("target").hidden = false;
@@ -119,7 +120,7 @@ function tick(run) {
   if (run !== S.run || S.step !== "hunt") return;
   const t0 = performance.now(); let img = null;
   if (!S.paused && !document.hidden) img = Cam.grab(video, work, FSMatch.SIDE * 2);
-  if (img) look(FSMatch.search(img, S.model), t0);
+  if (img) look(FSPairs.search(img, S.model), t0);
   const dt = performance.now() - t0;
   if (run === S.run && S.step === "hunt") S.timer = setTimeout(() => tick(run), Math.max(40, dt * 0.5));   // lăsăm telefonul să respire
 }
