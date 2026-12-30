@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FindSocks</title>
+<meta name="description" content="Găsește perechea șosetelor cu camera telefonului.">
+<meta name="theme-color" content="#0e5e6f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FindSocks">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <section id="home" class="screen">
+    <div class="topbar"><div class="langs" id="langs" role="group" aria-label="Language"></div></div>
+    <div class="hero">
+      <svg class="washer" viewBox="0 0 240 250" aria-hidden="true">
+        <rect x="18" y="10" width="204" height="226" rx="22" fill="#fff"/>
+        <rect x="18" y="10" width="204" height="46" rx="22" fill="#d7ecee"/><rect x="18" y="34" width="204" height="22" fill="#d7ecee"/>
+        <circle cx="48" cy="33" r="10" fill="#0e5e6f"/><rect x="46.500" y="24" width="3" height="9" fill="#fff"/>
+        <rect x="72" y="26" width="52" height="14" rx="7" fill="#fff"/>
+        <circle cx="180" cy="33" r="5" fill="#ff5a4e"/><circle cx="198" cy="33" r="5" fill="#ffc83d"/>
+        <circle cx="120" cy="146" r="76" fill="#b9d9dd"/><circle cx="120" cy="146" r="60" fill="#0b4a58"/>
+        <path d="M62 160 q29 -20 58 0 t58 0 a60 60 0 0 1 -116 0z" fill="#2d9bb0"/>
+        <g class="peek">
+          <g transform="translate(72 88) scale(1)">
+            <path id="sockShape" d="M40 6 h30 a6 6 0 0 1 6 6 v62 c0 12 -4 20 -14 27 l-26 20 c-12 9 -27 6 -33 -5 c-6 -11 -2 -23 9 -30 l16 -11 c5 -4 6 -7 6 -13 v-50 a6 6 0 0 1 6 -6 z" fill="#ff5a4e"/>
+            <path d="M34 20h42v9H34zM34 38h42v9H34z" fill="#fff3dc"/>
+            <circle cx="46" cy="62" r="8" fill="#fff"/><circle cx="64" cy="62" r="8" fill="#fff"/><circle cx="48" cy="63" r="3.600" fill="#222"/><circle cx="66" cy="63" r="3.600" fill="#222"/>
+            <path d="M47 80 q8 6 15 -1" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+        <path d="M76 112 a56 56 0 0 1 34 -22" stroke="#fff" stroke-opacity=".55" stroke-width="7" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h1>Find<span>Socks</span></h1>
+      <p class="tag" id="tag"></p>
+    </div>
+    <div class="actions">
+      <button class="big" id="go">🧦 <span data-t="Găsește perechea"></span></button>
+      <p class="fine" data-t="Pozele rămân pe telefonul tău. Fără cont."></p>
+      <div class="links">
+        <button class="link" id="install" hidden data-t="📲 Pune pe ecran"></button>
+        <a class="link" href="test.html" data-t="🔬 Încearcă pe poze"></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="cam" class="screen" hidden>
+    <div class="stage" id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="still" hidden></canvas>
+      <div id="frame" class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div id="marks" aria-hidden="true"></div>
+      <div id="arrow" aria-hidden="true" hidden>➜</div>
+      <div class="camtop">
+        <button class="round" id="back" data-label="Înapoi">←</button>
+        <div id="target" class="target" hidden><canvas id="thumb" width="96" height="96"></canvas><span id="targetName"></span></div>
+        <button class="round" id="sound" data-label="Sunet">🔊</button>
+      </div>
+      <div class="tools" id="tools">
+        <button class="round" id="minus" data-label="Micșorează">−</button>
+        <span id="zoomVal">1×</span>
+        <button class="round" id="plus" data-label="Mărește">+</button>
+        <button class="round" id="torch" data-label="Lanternă">🔦</button>
+        <button class="round" id="freeze" data-label="Pauză">⏸</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="meter" id="meter" hidden><b id="bar"></b></div>
+      <p class="say" id="say" role="status" aria-live="polite"></p>
+      <p class="hint" id="hint"></p>
+      <div class="btns" id="btns"></div>
+    </div>
+    <canvas id="confetti" aria-hidden="true" hidden></canvas>
+  </section>
+
+</main>
+<script src="i18n.js"></script>
+<script src="match.js"></script>
+<script src="camera.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FindSocks – probe</title>
+<meta name="theme-color" content="#0e5e6f">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="test">
+<main class="lab">
+  <div class="bar"><a class="link" href="./" data-t="← Înapoi la aplicație"></a><div class="langs" id="langs" role="group" aria-label="Language"></div></div>
+  <h1 data-t="🔬 Încearcă pe poze"></h1>
+  <p data-t="Alege poze din galerie. Nu pleacă de pe telefon."></p>
+  <div class="steps">
+    <div class="step">
+      <label class="pick"><span data-t="1. Poza cu o șosetă"></span><input type="file" accept="image/*" id="f1"></label>
+      <canvas id="c1" hidden></canvas><div class="chips" id="chips"></div><p class="out" id="o1" role="status"></p>
+    </div>
+    <div class="step">
+      <label class="pick"><span data-t="2. Poza cu grămada"></span><input type="file" accept="image/*" id="f2"></label>
+      <canvas id="c2" hidden></canvas><p class="out" id="o2" role="status"></p>
+    </div>
+  </div>
+  <h2 data-t="Nu ai poze la îndemână?"></h2>
+  <label for="demo" data-t="Alege o șosetă desenată:"></label>
+  <select id="demo"></select>
+  <h2 data-t="Proba automată"></h2>
+  <p data-t="Desenează grămezi de șosete și numără de câte ori aplicația nimerește. Durează cam un minut."></p>
+  <button class="big" id="bench" data-t="Pornește proba"></button>
+  <p class="out" id="bo" role="status"></p>
+  <div class="scroll" id="bt" hidden></div>
+</main>
+<script src="i18n.js"></script>
+<script src="match.js"></script>
+<script src="samples.js"></script>
+<script src="test.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "FindSocks",
+  "short_name": "FindSocks",
+  "description": "Găsește perechea șosetelor cu camera telefonului.",
+  "lang": "ro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e6f4f3",
+  "theme_color": "#0e5e6f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
