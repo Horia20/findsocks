@@ -37,11 +37,14 @@ function sortPhoto(img) {
   S.step = "sorting"; const run = ++S.run;
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; c.getContext("2d").putImageData(img, 0, 0);
   A.photo = c; A.res = null; A.pick = -1; drawFloor(); still(true); $("tools").hidden = true;
-  say("Iau declarații de la fiecare șosetă…", "Durează o clipă."); buttons([]);
-  setTimeout(() => {   // lăsăm întâi ecranul să se deseneze
+  const ai = !!FSAI.key(); let trouble = "";
+  say(ai ? "Claude ia declarații de la fiecare șosetă…" : "Iau declarații de la fiecare șosetă…", ai ? "Durează cam 10 secunde." : "Durează o clipă."); buttons(ai ? [["Renunță", "soft", again]] : []);
+  setTimeout(async () => {   // lăsăm întâi ecranul să se deseneze
     if (run !== S.run) return;
-    A.res = FSPairs.analyze(img); S.step = "sorted";
-    if (A.res.socks.length < 2) { Fx.hmm(); drawFloor(); say("Nu văd destule șosete", "Pune-le pe o podea de altă culoare, puțin depărtate, și fă poza de sus."); return buttons([["📸 Altă poză", "big", again]]); }
+    let res = null;
+    if (ai) { try { res = await FSAI.analyze(c, LANG_NAMES[LANG]); } catch (e) { trouble = e.text || "Claude e ocupat acum."; } if (run !== S.run) return; }
+    A.res = res || FSPairs.analyze(img); A.trouble = trouble; S.step = "sorted";
+    if (A.res.socks.length < 2) { Fx.hmm(); drawFloor(); say("Nu văd destule șosete", trouble || "Pune-le pe o podea de altă culoare, puțin depărtate, și fă poza de sus."); return buttons([["📸 Altă poză", "big", again]]); }
     overview(); drawFloor();
     if (A.res.pairs.some((p) => p.sure)) { Fx.fanfare(); Fx.buzz([80, 60, 200]); Fx.confetti($("confetti")); } else Fx.hmm();
     Fx.say($("say").textContent);
@@ -52,14 +55,14 @@ const again = () => { Fx.unlock(); shootStep(); };
 function overview() {
   A.pick = -1; const { socks, pairs, singles } = A.res;
   $("say").textContent = t(pairs.length === 1 ? "O pereche!" : pairs.length ? "Perechi: {0}" : "Nicio pereche. Ce tragedie!", pairs.length) + (singles.length ? " · " + t("Văduve: {0} 💔", singles.length) : "");
-  $("hint").textContent = t("Am văzut {0} șosete. Lipsește vreuna? Mut-o pe ceva de altă culoare.", socks.length);
+  $("hint").textContent = A.res.ai ? t("Claude a văzut {0} șosete. Atinge una ca să-i vezi perechea.", socks.length) : A.trouble ? t(A.trouble) + " " + t("Am ghicit singur, fără Claude.") : t("Am văzut {0} șosete. Lipsește vreuna? Mut-o pe ceva de altă culoare.", socks.length);
   buttons([["📸 Altă poză", "soft", again], ...(pairs.length ? [["Ia-le pe rând", "big", () => { Fx.unlock(); choose(0); }]] : [])]);
 }
 function choose(i) {
   const { pairs } = A.res; if (i < 0 || i >= pairs.length) { overview(); return drawFloor(); }
   A.pick = i; const p = pairs[i]; Fx.beep(p.sure ? 780 : 420, 90, 0.1);
-  $("say").textContent = t("Perechea {0} din {1}", i + 1, pairs.length) + (p.neutral ? "" : " · " + FSMatch.percent(p.alike ? Math.min(p.score, 0.62) : p.score) + "%");
-  $("hint").textContent = t(p.sure ? "Astea două sunt făcute una pentru alta." : p.neutral ? "Simple și fără culoare: compară-le tu la lumină." : p.alike ? "Mai e una care seamănă la fel de bine. Verifică-le." : "Seamănă, dar nu bag mâna în foc.");
+  $("say").textContent = t("Perechea {0} din {1}", i + 1, pairs.length) + (A.res.ai || p.neutral ? "" : " · " + FSMatch.percent(p.alike ? Math.min(p.score, 0.62) : p.score) + "%");
+  $("hint").textContent = p.why || t(p.sure ? "Astea două sunt făcute una pentru alta." : p.neutral ? "Simple și fără culoare: compară-le tu la lumină." : p.alike ? "Mai e una care seamănă la fel de bine. Verifică-le." : "Seamănă, dar nu bag mâna în foc.");
   buttons([["Toate", "soft", () => { overview(); drawFloor(); }], [i + 1 < pairs.length ? "Următoarea →" : "Gata!", "big", () => { Fx.unlock(); choose(i + 1); }]]);
   drawFloor();
 }
@@ -82,7 +85,7 @@ function drawFloor() {
   pairs.forEach((q, i) => { if (A.pick >= 0 && A.pick !== i) return; const c = PAIR_COLORS[i % PAIR_COLORS.length], a = socks[q.a], b = socks[q.b];
     if (A.pick === i) { g.strokeStyle = c; g.lineWidth = 4 * dpr; g.setLineDash([10 * dpr, 7 * dpr]); g.beginPath(); g.moveTo(x0 + a.cx * w, y0 + a.cy * h); g.lineTo(x0 + b.cx * w, y0 + b.cy * h); g.stroke(); g.setLineDash([]); }
     for (const s of [a, b]) { edge(s, "#0b3540", 2.6); edge(s, c, 1.7); if (A.pick < 0) badge(s, i + 1 + (q.sure ? "" : "?"), c, q.sure ? R : R * 1.15); } });
-  if (A.pick < 0) singles.forEach((i) => { edge(socks[i], "rgba(255,255,255,.8)", 1.2); badge(socks[i], "💔", "#fff", R); });
+  if (A.pick < 0) singles.forEach((i) => { if (!A.res.ai) edge(socks[i], "rgba(255,255,255,.8)", 1.2); badge(socks[i], "💔", "#fff", R); });
 }
 // atingi o șosetă → îi vezi perechea
 $("stage").addEventListener("click", (e) => {
@@ -95,3 +98,26 @@ $("stage").addEventListener("click", (e) => {
 });
 window.addEventListener("resize", () => { if (S.step === "sorted" || S.step === "sorting") drawFloor(); });
 $("goall").onclick = beginAll;
+
+// ---------- cheia Claude ----------
+const LANG_NAMES = { ro: "Romanian", en: "English", uk: "Ukrainian" };
+function drawAI() {
+  const on = !!FSAI.key();
+  $("aiopen").textContent = t(on ? "✨ Claude: pornit" : "✨ Claude: oprit");
+  $("privacy").textContent = t(on ? "„Împerechează tot” trimite poza la Claude. Restul rămâne pe telefon." : "Pozele rămân pe telefonul tău. Fără cont.");
+  $("aioff").textContent = t(on ? "Oprește" : "Nu acum");
+}
+function closeAI() { $("aibox").hidden = true; $("aikey").value = ""; $("aimsg").textContent = ""; drawAI(); $("aiopen").focus(); }
+$("aiopen").onclick = () => { drawAI(); $("aimsg").textContent = FSAI.key() ? t("Cheia e salvată. Lipește alta doar dacă vrei s-o schimbi.") : ""; $("aibox").hidden = false; $("aikey").focus(); };
+$("aioff").onclick = () => { FSAI.save(""); closeAI(); };   // „Oprește” șterge cheia de pe telefon
+$("aibox").addEventListener("click", (e) => { if (e.target === $("aibox")) closeAI(); });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("aibox").hidden) closeAI(); });
+$("aiform").onsubmit = async (e) => {
+  e.preventDefault(); const k = $("aikey").value.trim() || FSAI.key();
+  if (!k.startsWith("sk-ant-")) { $("aimsg").textContent = t("Cheia începe cu „sk-ant-”. Mai copiaz-o o dată, întreagă."); return; }
+  $("aisave").disabled = true; $("aimsg").textContent = t("Verific cheia…");
+  try { await FSAI.check(k); if (FSAI.save(k)) closeAI(); else $("aimsg").textContent = t("Telefonul nu mă lasă să păstrez cheia. Ieși din modul privat."); }
+  catch (err) { $("aimsg").textContent = t(err.text === "Claude nu recunoaște cheia. Verific-o pe prima pagină." ? "Claude nu recunoaște cheia. Mai copiaz-o o dată, întreagă." : err.text); }
+  $("aisave").disabled = false;
+};
+drawAI();

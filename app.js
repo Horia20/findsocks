@@ -223,7 +223,7 @@ document.addEventListener("visibilitychange", async () => {
 });
 
 // ---------- limbă, instalare ----------
-langButtons($("langs"), () => { $("tag").textContent = t(S.tag); });
+langButtons($("langs"), () => { $("tag").textContent = t(S.tag); drawAI(); });
 S.tag = pick(TAGS); $("tag").textContent = t(S.tag); drawSound();
 
 let installEvent = null;

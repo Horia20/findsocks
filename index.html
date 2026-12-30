@@ -44,9 +44,10 @@
     <div class="actions">
       <button class="big" id="go">🧦 <span data-t="Găsește perechea"></span></button>
       <button class="big alt" id="goall">📸 <span data-t="Împerechează tot"></span></button>
-      <p class="fine" data-t="Pozele rămân pe telefonul tău. Fără cont."></p>
+      <p class="fine" id="privacy"></p>
       <div class="links">
         <button class="link" id="install" hidden data-t="📲 Pune pe ecran"></button>
+        <button class="link" id="aiopen"></button>
         <a class="link" href="test.html" data-t="🔬 Încearcă pe poze"></a>
       </div>
     </div>
@@ -82,12 +83,29 @@
     <canvas id="confetti" aria-hidden="true" hidden></canvas>
   </section>
 
+  <section id="aibox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="aititle" hidden>
+    <form class="card" id="aiform">
+      <h2 id="aititle" data-t="✨ Ajutor de la Claude"></h2>
+      <p data-t="Claude vede mai bine șosetele care se ating. Îl folosește doar „Împerechează tot”."></p>
+      <ul>
+        <li data-t="Poza pleacă de pe telefon la Anthropic, firma care face Claude."></li>
+        <li data-t="Fiecare poză costă cam 2 cenți de dolar, din contul cheii."></li>
+        <li data-t="Cheia rămâne doar pe acest telefon."></li>
+      </ul>
+      <label for="aikey" data-t="Cheia Claude"></label>
+      <input id="aikey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sk-ant-…">
+      <p class="aimsg" id="aimsg" role="status" aria-live="polite"></p>
+      <div class="btns"><button type="button" class="soft" id="aioff"></button><button type="submit" class="big" id="aisave" data-t="Pornește"></button></div>
+    </form>
+  </section>
+
 </main>
 <script src="i18n.js"></script>
 <script src="match.js"></script>
 <script src="camera.js"></script>
 <script src="pairs.js"></script>
 <script src="app.js"></script>
+<script src="ai.js"></script>
 <script src="floor.js"></script>
 </body>
 </html>

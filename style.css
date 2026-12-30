@@ -99,3 +99,11 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th,td { padding:
   .tools { bottom:10px; }
   #home > * { flex-shrink:0; }
 }
+
+/* cheia Claude */
+.sheet { position:absolute; inset:0; z-index:20; background:rgba(6,38,46,.6); display:flex; align-items:flex-end; }
+.card { width:100%; max-height:100%; overflow-y:auto; background:#fff8e8; color:#0b3540; border-radius:26px 26px 0 0; padding:20px 20px max(18px,env(safe-area-inset-bottom)); }
+.card h2 { margin:0 0 8px; font-size:22px; } .card p { margin:0 0 8px; } .card ul { margin:0 0 14px; padding-left:20px; } .card li { margin:5px 0; }
+.card label { display:block; font-weight:700; margin-bottom:6px; }
+.card input { width:100%; box-sizing:border-box; font-size:17px; padding:14px; border:2px solid #0e5e6f; border-radius:14px; background:#fff; color:#0b3540; }
+.card .aimsg { min-height:24px; margin:8px 0; font-weight:600; } .card button:disabled { opacity:.6; }
