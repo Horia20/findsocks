@@ -44,9 +44,9 @@
     <div class="actions">
       <button class="big" id="go">🧦 <span data-t="Găsește perechea"></span></button>
       <button class="big alt" id="goall">📸 <span data-t="Împerechează tot"></span></button>
+      <button class="put" id="install" hidden data-t="📲 Instalează pe telefon"></button>
       <p class="fine" id="privacy"></p>
       <div class="links">
-        <button class="link" id="install" hidden data-t="📲 Pune pe ecran"></button>
         <button class="link" id="aiopen"></button>
         <a class="link" href="test.html" data-t="🔬 Încearcă pe poze"></a>
       </div>
@@ -97,6 +97,15 @@
       <p class="aimsg" id="aimsg" role="status" aria-live="polite"></p>
       <div class="btns"><button type="button" class="soft" id="aioff"></button><button type="submit" class="big" id="aisave" data-t="Pornește"></button></div>
     </form>
+  </section>
+
+  <section id="inbox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="intitle" hidden>
+    <div class="card">
+      <h2 id="intitle" data-t="📲 Instalează pe telefon"></h2>
+      <p id="intext"></p>
+      <ol id="insteps"></ol>
+      <div class="btns"><button type="button" class="soft" id="inlater" data-t="Nu acum"></button><button type="button" class="big" id="inok"></button></div>
+    </div>
   </section>
 
 </main>

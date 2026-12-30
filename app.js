@@ -223,16 +223,34 @@ document.addEventListener("visibilitychange", async () => {
 });
 
 // ---------- limbă, instalare ----------
-langButtons($("langs"), () => { $("tag").textContent = t(S.tag); drawAI(); });
+langButtons($("langs"), () => { $("tag").textContent = t(S.tag); drawAI(); drawInstall(); });
 S.tag = pick(TAGS); $("tag").textContent = t(S.tag); drawSound();
 
-let installEvent = null;
-const standalone = matchMedia("(display-mode:standalone)").matches || navigator.standalone;
-window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; $("install").hidden = false; });
-window.addEventListener("appinstalled", () => { $("install").hidden = true; });
-if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) $("install").hidden = false;
-$("install").onclick = async () => {
-  if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; $("install").hidden = true; }
-  else $("tag").textContent = t("Pe iPhone: apasă Partajează (pătratul cu săgeată), apoi „Adaugă pe ecranul principal”.");
-};
+// Android: Chrome ne dă fereastra lui de instalare (installEvent). iPhone: nu există așa ceva, deci arătăm pașii.
+// Linkul cu ?instaleaza deschide direct fereastra de instalare (bun de trimis prietenilor).
+let installEvent = null, installed = matchMedia("(display-mode:standalone)").matches || !!navigator.standalone;
+const UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
+const inApp = /FBAN|FBAV|Instagram|WhatsApp|GSA\/|; wv\)/.test(UA);   // pagina deschisă în alt program: de acolo nu se poate instala
+function drawInstall() {
+  $("install").hidden = installed || !(installEvent || isIOS || isAndroid);
+  const steps = installEvent ? [] : inApp ? ["Apasă pe „…” sau „⋮”, sus sau jos pe ecran.", isIOS ? "Alege „Deschide în Safari”." : "Alege „Deschide în Chrome”.", "Apasă din nou „Instalează pe telefon”."]
+    : isIOS ? ["Apasă Partajează: pătratul cu săgeată în sus. Dacă nu îl vezi, caută-l sub „…”.", "Alege „Adaugă pe ecranul principal”.", "Apasă „Adaugă”."]
+    : isAndroid ? ["Apasă „⋮”, sus în dreapta.", "Alege „Adaugă pe ecranul principal” sau „Instalează aplicația”.", "Confirmă cu „Instalează”."] : ["Deschide linkul acesta pe telefon."];
+  $("intext").textContent = t(installed ? "Gata! Caută șoseta printre aplicațiile tale." : inApp && !installEvent ? "De aici nu se poate instala. Deschide pagina în browserul telefonului:" : "O deschizi ca pe orice aplicație și merge și fără internet. E gratuită.");
+  $("insteps").replaceChildren(...(installed ? [] : steps).map((x) => { const li = document.createElement("li"); li.textContent = t(x); return li; }));
+  $("inok").textContent = t(installEvent && !installed ? "Instalează" : "Am înțeles"); $("inlater").hidden = installed || !installEvent;
+}
+function openInstall() { drawInstall(); $("inbox").hidden = false; $("inok").focus(); }
+function closeInstall() { $("inbox").hidden = true; }
+async function askInstall() {   // fereastra telefonului; se poate folosi o singură dată
+  const e = installEvent; if (!e) return closeInstall();
+  installEvent = null; e.prompt(); await e.userChoice; closeInstall(); drawInstall();
+}
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; drawInstall(); });
+window.addEventListener("appinstalled", () => { installed = true; installEvent = null; openInstall(); });
+$("install").onclick = () => installEvent ? askInstall() : openInstall();
+$("inok").onclick = askInstall; $("inlater").onclick = closeInstall;
+$("inbox").addEventListener("click", (e) => { if (e.target === $("inbox")) closeInstall(); });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInstall(); });
+drawInstall(); if (!installed && new URLSearchParams(location.search).has("instaleaza")) openInstall();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -6,12 +6,10 @@ const TR = {
   // acasă
   "Găsește perechea": ["Find its match", "Знайди пару"],
   "Pozele rămân pe telefonul tău. Fără cont.": ["Photos stay on your phone. No account.", "Фото лишаються на твоєму телефоні. Без акаунта."],
-  "📲 Pune pe ecran": ["📲 Add to home screen", "📲 Додати на екран"],
   "🔬 Încearcă pe poze": ["🔬 Try it on photos", "🔬 Спробувати на фото"],
   "Mașina de spălat e suspectul principal. Noi strângem dovezi.": ["The washing machine is the prime suspect. We gather the evidence.", "Пральна машина – головна підозрювана. Ми збираємо докази."],
   "Undeva, în grămada aceea, cineva o așteaptă.": ["Somewhere in that pile, someone is waiting for it.", "Десь у тій купі на неї хтось чекає."],
   "Agenția matrimonială pentru șosete singure.": ["The dating agency for single socks.", "Шлюбна агенція для самотніх шкарпеток."],
-  "Pe iPhone: apasă Partajează (pătratul cu săgeată), apoi „Adaugă pe ecranul principal”.": ["On iPhone: tap Share (the square with an arrow), then “Add to Home Screen”.", "На iPhone: натисни «Поділитися» (квадрат зі стрілкою), потім «На початковий екран»."],
   // împerechează tot
   "Împerechează tot": ["Pair them all", "Спарувати всі"], "🖼 Din galerie": ["🖼 From gallery", "🖼 З галереї"], "📸 Fă poza": ["📸 Take photo", "📸 Сфотографувати"], "📸 Altă poză": ["📸 New photo", "📸 Інше фото"],
   "Prinde toate șosetele în poză": ["Get all the socks in the photo", "Візьми всі шкарпетки в кадр"],
@@ -56,6 +54,24 @@ const TR = {
   "Claude ia declarații de la fiecare șosetă…": ["Claude is questioning every sock…", "Claude допитує кожну шкарпетку…"],
   "Durează cam 10 secunde.": ["This takes about 10 seconds.", "Це триває близько 10 секунд."],
   "Claude a văzut {0} șosete. Atinge una ca să-i vezi perechea.": ["Socks Claude can see: {0}. Tap one to see its match.", "Claude бачить шкарпеток: {0}. Торкнись однієї, щоб побачити її пару."],
+  // instalare
+  "📲 Instalează pe telefon": ["📲 Install on your phone", "📲 Встановити на телефон"],
+  "O deschizi ca pe orice aplicație și merge și fără internet. E gratuită.": ["Opens like any other app and works offline too. It's free.", "Відкривається як звичайний застосунок і працює без інтернету. Безкоштовно."],
+  "De aici nu se poate instala. Deschide pagina în browserul telefonului:": ["It can't be installed from here. Open the page in your phone's browser:", "Звідси встановити не можна. Відкрий сторінку в браузері телефону:"],
+  "Gata! Caută șoseta printre aplicațiile tale.": ["Done! Look for the sock among your apps.", "Готово! Шукай шкарпетку серед своїх застосунків."],
+  "Apasă pe „…” sau „⋮”, sus sau jos pe ecran.": ["Tap “…” or “⋮”, at the top or bottom of the screen.", "Натисни «…» або «⋮» вгорі чи внизу екрана."],
+  "Alege „Deschide în Safari”.": ["Choose “Open in Safari”.", "Вибери «Відкрити в Safari»."],
+  "Alege „Deschide în Chrome”.": ["Choose “Open in Chrome”.", "Вибери «Відкрити в Chrome»."],
+  "Apasă din nou „Instalează pe telefon”.": ["Tap “Install on your phone” again.", "Знову натисни «Встановити на телефон»."],
+  "Apasă Partajează: pătratul cu săgeată în sus. Dacă nu îl vezi, caută-l sub „…”.": ["Tap Share: the square with an up arrow. If you can't see it, look under “…”.", "Натисни «Поділитися»: квадрат зі стрілкою вгору. Якщо не бачиш, шукай під «…»."],
+  "Alege „Adaugă pe ecranul principal”.": ["Choose “Add to Home Screen”.", "Вибери «На початковий екран»."],
+  "Apasă „Adaugă”.": ["Tap “Add”.", "Натисни «Додати»."],
+  "Apasă „⋮”, sus în dreapta.": ["Tap “⋮” at the top right.", "Натисни «⋮» вгорі праворуч."],
+  "Alege „Adaugă pe ecranul principal” sau „Instalează aplicația”.": ["Choose “Add to Home screen” or “Install app”.", "Вибери «Додати на головний екран» або «Встановити додаток»."],
+  "Confirmă cu „Instalează”.": ["Confirm with “Install”.", "Підтверди: «Встановити»."],
+  "Deschide linkul acesta pe telefon.": ["Open this link on your phone.", "Відкрий це посилання на телефоні."],
+  "Instalează": ["Install", "Встановити"],
+  "Am înțeles": ["Got it", "Зрозуміло"],
   // butoanele camerei
   "Înapoi": ["Back", "Назад"], "Sunet": ["Sound", "Звук"], "Micșorează": ["Zoom out", "Зменшити"], "Mărește": ["Zoom in", "Збільшити"], "Lanternă": ["Torch", "Ліхтарик"], "Pauză": ["Pause", "Пауза"],
   // camera

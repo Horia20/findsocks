@@ -107,3 +107,8 @@ table { border-collapse:collapse; width:100%; font-size:14px; } th,td { padding:
 .card label { display:block; font-weight:700; margin-bottom:6px; }
 .card input { width:100%; box-sizing:border-box; font-size:17px; padding:14px; border:2px solid #0e5e6f; border-radius:14px; background:#fff; color:#0b3540; }
 .card .aimsg { min-height:24px; margin:8px 0; font-weight:600; } .card button:disabled { opacity:.6; }
+
+/* instalare */
+.put { width:100%; min-height:52px; margin-top:16px; border-radius:20px; background:#fff; border:2px solid var(--deep); color:var(--deep); font-size:18px; font-weight:800; }
+.card ol { margin:0 0 16px; padding-left:24px; font-size:18px; } .card ol:empty { display:none; } .card ol li { margin:9px 0; }
+@media (max-height:640px) { #home .big { min-height:56px; font-size:20px; } #home .big.alt, .put { margin-top:12px; } .put { min-height:44px; font-size:16px; } .fine { margin-top:10px; } h1 { font-size:36px; margin:8px 0 4px; } .tag { font-size:16px; } .washer { min-height:90px; } }
